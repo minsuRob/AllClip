@@ -31,6 +31,9 @@ export const EnvSchema = z.object({
   SUPABASE_URL: z.string().url().optional(),
   SUPABASE_SERVICE_ROLE_KEY: z.string().optional().default(""),
   SUPABASE_BLOB_BUCKET: z.string().default("clips"),
+
+  // Optional: when set, Socket.IO uses the Redis adapter for horizontal scaling.
+  REDIS_URL: z.string().optional().default(""),
 });
 
 export type Env = z.infer<typeof EnvSchema>;

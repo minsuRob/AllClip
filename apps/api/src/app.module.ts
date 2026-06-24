@@ -5,9 +5,11 @@ import { ThrottlerGuard, ThrottlerModule } from "@nestjs/throttler";
 import { validateEnv } from "./config/env";
 import { PrismaModule } from "./prisma/prisma.module";
 import { MailerModule } from "./mailer/mailer.module";
+import { StorageModule } from "./storage/storage.module";
 import { AuthModule } from "./auth/auth.module";
 import { UsersModule } from "./users/users.module";
 import { DevicesModule } from "./devices/devices.module";
+import { ClipboardModule } from "./clipboard/clipboard.module";
 import { HealthController } from "./health/health.controller";
 
 @Module({
@@ -21,9 +23,11 @@ import { HealthController } from "./health/health.controller";
     ]),
     PrismaModule,
     MailerModule,
+    StorageModule,
     AuthModule,
     UsersModule,
     DevicesModule,
+    ClipboardModule,
   ],
   controllers: [HealthController],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
