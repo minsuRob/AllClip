@@ -1,4 +1,5 @@
-import { Body, Controller, HttpCode, Post } from "@nestjs/common";
+import { Body, Controller, HttpCode, Ip, Post } from "@nestjs/common";
+import { Throttle } from "@nestjs/throttler";
 import {
   CompletePasswordResetSchema,
   LoginRequestSchema,
@@ -20,11 +21,14 @@ import { AuthService } from "./auth.service";
 export class AuthController {
   constructor(private readonly auth: AuthService) {}
 
+  // Tighter limits on account-creation + credential endpoints.
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @Post("signup")
   signup(
     @Body(new ZodValidationPipe(SignupRequestSchema)) dto: SignupRequest,
+    @Ip() ip: string,
   ) {
-    return this.auth.signup(dto);
+    return this.auth.signup(dto, ip);
   }
 
   @Post("verify-email")
@@ -36,10 +40,14 @@ export class AuthController {
     await this.auth.verifyEmail(dto.token);
   }
 
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @Post("login")
   @HttpCode(200)
-  login(@Body(new ZodValidationPipe(LoginRequestSchema)) dto: LoginRequest) {
-    return this.auth.login(dto);
+  login(
+    @Body(new ZodValidationPipe(LoginRequestSchema)) dto: LoginRequest,
+    @Ip() ip: string,
+  ) {
+    return this.auth.login(dto, ip);
   }
 
   @Post("refresh")

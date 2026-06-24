@@ -23,6 +23,11 @@ enum DevicePlatform {
   linux
 }
 
+enum UserRole {
+  member
+  admin
+}
+
 enum ClipType {
   text
   link
@@ -46,6 +51,7 @@ model User {
   // Argon2id hash of the LOGIN password (separate from the E2E key derivation).
   passwordHash    String
   displayName     String?
+  role            UserRole  @default(member)
   emailVerifiedAt DateTime?
 
   // KeyEnvelope (see @allclip/core): MK wrapped by password- and recovery-KEKs.

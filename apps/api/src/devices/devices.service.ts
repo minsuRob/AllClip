@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from "@nestjs/common";
 import type { Device } from "@allclip/core";
 import { PrismaService } from "../prisma/prisma.service";
 import { SyncGateway } from "../sync/sync.gateway";
+import { AuditService } from "../audit/audit.service";
 
 type DeviceRow = {
   id: string;
@@ -16,6 +17,7 @@ export class DevicesService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly sync: SyncGateway,
+    private readonly audit: AuditService,
   ) {}
 
   async list(userId: string): Promise<Device[]> {
@@ -64,6 +66,7 @@ export class DevicesService {
     ]);
     // Push a realtime logout and drop the device's live sockets.
     this.sync.emitDeviceRevoked(id);
+    await this.audit.record("device.revoked", { userId, deviceId: id });
   }
 
   private async assertOwned(userId: string, id: string): Promise<void> {

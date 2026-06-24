@@ -34,6 +34,15 @@ export const EnvSchema = z.object({
 
   // Optional: when set, Socket.IO uses the Redis adapter for horizontal scaling.
   REDIS_URL: z.string().optional().default(""),
+
+  // Observability + retention.
+  LOG_LEVEL: z
+    .enum(["fatal", "error", "warn", "info", "debug", "trace"])
+    .default("info"),
+  // Clips older than this are purged by the daily retention job (0 = keep forever).
+  RETENTION_DAYS: z.coerce.number().int().nonnegative().default(90),
+  // Cap on stored clips per user (oldest beyond this are purged).
+  MAX_CLIPS_PER_USER: z.coerce.number().int().positive().default(1000),
 });
 
 export type Env = z.infer<typeof EnvSchema>;

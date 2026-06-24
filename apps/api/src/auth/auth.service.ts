@@ -17,6 +17,7 @@ import type {
 import * as argon2 from "argon2";
 import { PrismaService } from "../prisma/prisma.service";
 import { MailerService } from "../mailer/mailer.service";
+import { AuditService } from "../audit/audit.service";
 import type { Env } from "../config/env";
 import { generateOpaqueToken, hashToken } from "../common/tokens";
 
@@ -31,10 +32,11 @@ export class AuthService {
     private readonly jwt: JwtService,
     private readonly mailer: MailerService,
     private readonly config: ConfigService<Env, true>,
+    private readonly audit: AuditService,
   ) {}
 
   // ── Signup ────────────────────────────────────────────────────────────────
-  async signup(dto: SignupRequest): Promise<{ userId: string }> {
+  async signup(dto: SignupRequest, ip?: string): Promise<{ userId: string }> {
     const existing = await this.prisma.user.findUnique({
       where: { email: dto.email },
     });
@@ -59,6 +61,7 @@ export class AuthService {
     });
 
     await this.sendVerificationEmail(user.id, dto.email);
+    await this.audit.record("auth.signup", { userId: user.id, ip });
     return { userId: user.id };
   }
 
@@ -88,10 +91,11 @@ export class AuthService {
       where: { id: record.userId },
       data: { emailVerifiedAt: new Date() },
     });
+    await this.audit.record("auth.email.verified", { userId: record.userId });
   }
 
   // ── Login ───────────────────────────────────────────────────────────────────
-  async login(dto: LoginRequest): Promise<AuthTokens> {
+  async login(dto: LoginRequest, ip?: string): Promise<AuthTokens> {
     const user = await this.prisma.user.findUnique({
       where: { email: dto.email },
     });
@@ -102,6 +106,10 @@ export class AuthService {
           .hash(dto.password, { type: argon2.argon2id })
           .then(() => false);
     if (!user || !ok) {
+      await this.audit.record("auth.login.failed", {
+        ip,
+        metadata: { email: dto.email },
+      });
       throw new UnauthorizedException("이메일 또는 비밀번호가 올바르지 않습니다");
     }
     if (!user.emailVerifiedAt) {
@@ -113,7 +121,13 @@ export class AuthService {
       dto.device.name,
       dto.device.platform,
     );
-    return this.issueTokens(user.id, user.email, device.id);
+    const tokens = await this.issueTokens(user.id, user.email, device.id);
+    await this.audit.record("auth.login.success", {
+      userId: user.id,
+      deviceId: device.id,
+      ip,
+    });
+    return tokens;
   }
 
   // ── Refresh (rotation + reuse detection) ────────────────────────────────────
@@ -134,6 +148,10 @@ export class AuthService {
       await this.prisma.session.updateMany({
         where: { deviceId: session.deviceId, revokedAt: null },
         data: { revokedAt: new Date() },
+      });
+      await this.audit.record("auth.refresh.reuse", {
+        userId: session.userId,
+        deviceId: session.deviceId,
       });
       throw new UnauthorizedException("Refresh token reuse detected");
     }
@@ -209,6 +227,7 @@ export class AuthService {
         data: { revokedAt: new Date() },
       }),
     ]);
+    await this.audit.record("auth.password.reset", { userId: record.userId });
   }
 
   // ── Helpers ──────────────────────────────────────────────────────────────
