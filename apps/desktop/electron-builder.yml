@@ -1,0 +1,49 @@
+appId: app.allclip.desktop
+productName: AllClip
+copyright: Copyright © 2026 AllClip
+
+directories:
+  output: release
+  buildResources: build
+
+# Bundled output (main/preload) + the exported Expo web build (renderer).
+files:
+  - dist/**/*
+  - "!**/*.map"
+extraResources:
+  - from: ../mobile/dist
+    to: ../renderer
+    filter: ["**/*"]
+
+# Auto-update feed (set GH_TOKEN in CI to publish). Swap to a generic/S3
+# provider for self-hosted update servers.
+publish:
+  provider: github
+  owner: markhub-dev
+  repo: AllClip
+
+mac:
+  category: public.app-category.productivity
+  target:
+    - target: dmg
+      arch: [x64, arm64]
+    - target: zip
+      arch: [x64, arm64]
+  hardenedRuntime: true
+  gatekeeperAssess: false
+  # Notarization + signing identity are supplied via env in CI:
+  # CSC_LINK, CSC_KEY_PASSWORD, APPLE_ID, APPLE_APP_SPECIFIC_PASSWORD, APPLE_TEAM_ID
+
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+
+linux:
+  target: [AppImage]
+  category: Utility

@@ -1,0 +1,33 @@
+{
+  "name": "@allclip/desktop",
+  "version": "1.0.0",
+  "private": true,
+  "main": "dist/main/index.js",
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch --onSuccess \"electron .\"",
+    "start": "electron .",
+    "dist": "pnpm build && electron-builder",
+    "dist:mac": "pnpm build && electron-builder --mac",
+    "dist:win": "pnpm build && electron-builder --win",
+    "typecheck": "tsc --noEmit",
+    "lint": "echo \"(desktop) lint TODO\"",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@allclip/api-client": "workspace:*",
+    "@allclip/core": "workspace:*",
+    "@allclip/crypto": "workspace:*",
+    "@allclip/lan-node": "workspace:*",
+    "@allclip/sync-protocol": "workspace:*",
+    "electron-updater": "^6.3.9"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8",
+    "tsup": "^8.3.5",
+    "typescript": "~6.0.3",
+    "vitest": "^2.1.8"
+  }
+}
