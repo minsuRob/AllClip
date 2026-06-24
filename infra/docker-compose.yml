@@ -1,0 +1,35 @@
+# Local development infrastructure for AllClip.
+# Production uses Supabase (Postgres + Storage); this mirrors it locally.
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: allclip-postgres
+    environment:
+      POSTGRES_USER: allclip
+      POSTGRES_PASSWORD: allclip
+      POSTGRES_DB: allclip
+    ports:
+      - "5433:5432"
+    volumes:
+      - allclip-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U allclip"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: allclip-redis
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    ports:
+      - "6380:6379"
+
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: allclip-mailpit
+    ports:
+      - "1025:1025" # SMTP
+      - "8025:8025" # Web UI
+volumes:
+  allclip-pgdata:

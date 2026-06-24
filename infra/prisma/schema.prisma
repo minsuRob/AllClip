@@ -1,0 +1,163 @@
+// AllClip data model — Supabase managed Postgres.
+// The server is a zero-knowledge store: it persists opaque ciphertext envelopes
+// and wrapped key material, never plaintext or the user's Master Key.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  // Pooled connection (Supabase pgbouncer) for the app at runtime.
+  url       = env("DATABASE_URL")
+  // Direct connection for migrations.
+  directUrl = env("DIRECT_URL")
+}
+
+enum DevicePlatform {
+  ios
+  android
+  web
+  macos
+  windows
+  linux
+}
+
+enum ClipType {
+  text
+  link
+  image
+  file
+}
+
+enum EmailTokenType {
+  verify_email
+  password_reset
+}
+
+enum BlobStatus {
+  pending
+  uploaded
+}
+
+model User {
+  id              String    @id @default(uuid()) @db.Uuid
+  email           String    @unique
+  // Argon2id hash of the LOGIN password (separate from the E2E key derivation).
+  passwordHash    String
+  displayName     String?
+  emailVerifiedAt DateTime?
+
+  // KeyEnvelope (see @allclip/core): MK wrapped by password- and recovery-KEKs.
+  keyEnvelope     Json
+
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  devices     Device[]
+  sessions    Session[]
+  emailTokens EmailToken[]
+  clips       Clip[]
+  blobs       ClipBlob[]
+  auditLogs   AuditLog[]
+
+  @@map("users")
+}
+
+model Device {
+  id         String         @id @default(uuid()) @db.Uuid
+  userId     String         @db.Uuid
+  user       User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name       String
+  platform   DevicePlatform
+  lastSeenAt DateTime?
+  revokedAt  DateTime?
+  createdAt  DateTime       @default(now())
+
+  sessions   Session[]
+  clips      Clip[]
+
+  @@index([userId])
+  @@map("devices")
+}
+
+model Session {
+  id               String    @id @default(uuid()) @db.Uuid
+  userId           String    @db.Uuid
+  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  deviceId         String    @db.Uuid
+  device           Device    @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+  // SHA-256 of the opaque refresh token (never store the token itself).
+  refreshTokenHash String    @unique
+  expiresAt        DateTime
+  revokedAt        DateTime?
+  // Refresh-token rotation lineage, for reuse detection.
+  replacedById     String?   @db.Uuid
+  createdAt        DateTime  @default(now())
+
+  @@index([userId])
+  @@index([deviceId])
+  @@map("sessions")
+}
+
+model EmailToken {
+  id         String         @id @default(uuid()) @db.Uuid
+  userId     String         @db.Uuid
+  user       User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type       EmailTokenType
+  tokenHash  String         @unique
+  expiresAt  DateTime
+  consumedAt DateTime?
+  createdAt  DateTime       @default(now())
+
+  @@index([userId])
+  @@map("email_tokens")
+}
+
+model Clip {
+  id             String   @id @default(uuid()) @db.Uuid
+  userId         String   @db.Uuid
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type           ClipType
+  // CipherEnvelope (see @allclip/core): wrapped DEK + nonce + inline ciphertext or blobRef.
+  envelope       Json
+  // Non-secret metadata (size, optional filename/mime).
+  metadata       Json
+  // Client-computed content hash for idempotency/dedup.
+  contentHash    String   @db.Char(64)
+  originDeviceId String   @db.Uuid
+  originDevice   Device   @relation(fields: [originDeviceId], references: [id], onDelete: Cascade)
+  createdAt      DateTime @default(now())
+
+  // Dedup identical content per user.
+  @@unique([userId, contentHash])
+  @@index([userId, createdAt])
+  @@map("clips")
+}
+
+model ClipBlob {
+  id        String     @id @default(uuid()) @db.Uuid
+  userId    String     @db.Uuid
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  blobRef   String     @unique
+  size      Int
+  status    BlobStatus @default(pending)
+  createdAt DateTime   @default(now())
+
+  @@index([userId])
+  @@map("clip_blobs")
+}
+
+model AuditLog {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String?  @db.Uuid
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  deviceId  String?  @db.Uuid
+  action    String
+  ip        String?
+  metadata  Json?
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
+  @@map("audit_logs")
+}

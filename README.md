@@ -1,56 +1,48 @@
-# Welcome to your Expo app 👋
+# AllClip
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+엔터프라이즈급 **클립보드 공유 서비스**. 하나의 코드베이스로 iOS · Android · Web · 데스크톱(Electron, mac/windows 자동 업데이트)을 커버합니다.
 
-## Get started
+- **LAN 모드** — 같은 망의 기기들이 mDNS로 서로를 발견하고 완전 P2P로 클립보드를 직접 교환 (서버 없이 동작).
+- **클라우드 모드** — 로그인 계정의 클립보드를 저장하고 본인의 모든 기기에 실시간 동기화.
+- **E2E 암호화** — 텍스트·링크·이미지·파일 모두 종단간 암호화. 서버는 평문을 볼 수 없습니다.
 
-1. Install dependencies
+## 모노레포 구조
 
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
+```
+apps/
+  mobile/    Expo 56 앱 (iOS · Android · Web)
+  desktop/   Electron 셸 (mac · windows, 자동 업데이트)
+  api/       NestJS 백엔드 (자체 인증 · 실시간 동기화 · LAN 시그널링)
+packages/
+  core/          공유 도메인 타입 · DTO · zod 스키마
+  crypto/        E2E 암호화 (libsodium)
+  sync-protocol/ LAN/클라우드 동기화 와이어 프로토콜
+  api-client/    타입드 API 클라이언트
+infra/
+  prisma/        DB 스키마 · 마이그레이션 (Supabase Postgres)
+  docker-compose.yml
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+## 기술 스택
 
-### Other setup steps
+| 영역 | 선택 |
+| --- | --- |
+| 모노레포 | pnpm + Turborepo |
+| 프론트엔드 | Expo SDK 56 (RN 0.85 / React 19), react-native-web |
+| 데스크톱 | Electron + electron-builder + electron-updater |
+| 백엔드 | NestJS (자체 JWT 인증) |
+| DB | Supabase (관리형 Postgres) + Prisma |
+| 객체 저장소 | Supabase Storage (암호문 blob) |
+| 이메일 | Resend |
+| 암호화 | libsodium (XChaCha20-Poly1305, Argon2id) |
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+## 시작하기
 
-## Learn more
+```bash
+pnpm install         # 워크스페이스 전체 설치
+pnpm mobile          # Expo 개발 서버 (iOS/Android/Web)
+pnpm api             # NestJS 개발 서버
+pnpm dev             # 전체 dev 태스크 (turbo)
+```
 
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+> Expo SDK 56 변경점이 많습니다. 패키지 작업 전 https://docs.expo.dev/versions/v56.0.0/ 의 정확한 버전 문서를 확인하세요.

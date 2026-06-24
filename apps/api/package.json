@@ -1,0 +1,47 @@
+{
+  "name": "@allclip/api",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "nest build",
+    "start": "node dist/main.js",
+    "start:dev": "nest start --watch",
+    "start:prod": "node dist/main.js",
+    "typecheck": "tsc --noEmit",
+    "lint": "echo \"(api) lint TODO\"",
+    "test": "echo \"(api) tests TODO\"",
+    "prisma:generate": "prisma generate --schema ../../infra/prisma/schema.prisma",
+    "prisma:migrate": "prisma migrate dev --schema ../../infra/prisma/schema.prisma",
+    "prisma:deploy": "prisma migrate deploy --schema ../../infra/prisma/schema.prisma"
+  },
+  "dependencies": {
+    "@allclip/core": "workspace:*",
+    "@nestjs/common": "^11.0.0",
+    "@nestjs/config": "^4.0.0",
+    "@nestjs/core": "^11.0.0",
+    "@nestjs/jwt": "^11.0.0",
+    "@nestjs/passport": "^11.0.0",
+    "@nestjs/platform-express": "^11.0.0",
+    "@nestjs/throttler": "^6.4.0",
+    "@prisma/client": "^6.3.0",
+    "argon2": "^0.41.1",
+    "helmet": "^8.0.0",
+    "passport": "^0.7.0",
+    "passport-jwt": "^4.0.1",
+    "reflect-metadata": "^0.2.2",
+    "resend": "^4.0.0",
+    "rxjs": "^7.8.1",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "@nestjs/cli": "^11.0.0",
+    "@nestjs/schematics": "^11.0.0",
+    "@types/express": "^5.0.0",
+    "@types/node": "^22.10.0",
+    "@types/passport-jwt": "^4.0.1",
+    "prisma": "^6.3.0",
+    "source-map-support": "^0.5.21",
+    "ts-node": "^10.9.2",
+    "typescript": "~6.0.3"
+  }
+}

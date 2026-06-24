@@ -1,43 +1,34 @@
 {
   "name": "allclip",
-  "main": "expo-router/entry",
   "version": "1.0.0",
-  "dependencies": {
-    "@expo/ui": "~56.0.18",
-    "expo": "~56.0.12",
-    "expo-constants": "~56.0.18",
-    "expo-device": "~56.0.4",
-    "expo-font": "~56.0.7",
-    "expo-glass-effect": "~56.0.4",
-    "expo-image": "~56.0.11",
-    "expo-linking": "~56.0.14",
-    "expo-router": "~56.2.11",
-    "expo-splash-screen": "~56.0.10",
-    "expo-status-bar": "~56.0.4",
-    "expo-symbols": "~56.0.6",
-    "expo-system-ui": "~56.0.5",
-    "expo-web-browser": "~56.0.5",
-    "react": "19.2.3",
-    "react-dom": "19.2.3",
-    "react-native": "0.85.3",
-    "react-native-gesture-handler": "~2.31.1",
-    "react-native-reanimated": "4.3.1",
-    "react-native-safe-area-context": "~5.7.0",
-    "react-native-screens": "4.25.2",
-    "react-native-web": "~0.21.0",
-    "react-native-worklets": "0.8.3"
-  },
-  "devDependencies": {
-    "@types/react": "~19.2.2",
-    "typescript": "~6.0.3"
+  "private": true,
+  "description": "AllClip — enterprise clipboard sharing across iOS, Android, Web, and desktop (Electron) with LAN P2P and end-to-end encrypted cloud sync.",
+  "license": "MIT",
+  "packageManager": "pnpm@10.33.0",
+  "engines": {
+    "node": ">=20"
   },
   "scripts": {
-    "start": "expo start",
-    "reset-project": "node ./scripts/reset-project.js",
-    "android": "expo start --android",
-    "ios": "expo start --ios",
-    "web": "expo start --web",
-    "lint": "expo lint"
+    "build": "turbo run build",
+    "dev": "turbo run dev",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "clean": "turbo run clean && rm -rf node_modules",
+    "mobile": "pnpm --filter @allclip/mobile start",
+    "api": "pnpm --filter @allclip/api start:dev"
   },
-  "private": true
+  "devDependencies": {
+    "turbo": "^2.5.0",
+    "typescript": "~6.0.3"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "@prisma/client",
+      "@prisma/engines",
+      "prisma",
+      "argon2",
+      "esbuild"
+    ]
+  }
 }
