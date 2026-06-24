@@ -1,0 +1,74 @@
+name: Deploy Web (GitHub Pages)
+
+# Builds the Expo web SPA as a UI-only demo (no backend) and publishes it to
+# GitHub Pages at https://<owner>.github.io/AllClip/.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'apps/mobile/**'
+      - 'packages/**'
+      - '.github/workflows/deploy-web.yml'
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+        env:
+          ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+
+      - name: Build shared packages
+        run: >
+          pnpm exec turbo run build
+          --filter=@allclip/core
+          --filter=@allclip/crypto
+          --filter=@allclip/sync-protocol
+          --filter=@allclip/api-client
+
+      - name: Export web (UI-only demo)
+        working-directory: apps/mobile
+        env:
+          ALLCLIP_WEB_BASE_URL: /AllClip
+          EXPO_PUBLIC_DEMO: '1'
+        run: |
+          pnpm exec expo export -p web --output-dir dist
+          cp dist/index.html dist/404.html   # SPA fallback for deep links
+          touch dist/.nojekyll               # allow _expo/ underscore dirs
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: apps/mobile/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

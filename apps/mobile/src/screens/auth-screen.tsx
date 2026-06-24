@@ -60,6 +60,14 @@ export function AuthScreen() {
         {mode === 'login' ? '로그인' : '회원가입'} · E2E 암호화 클립보드
       </Text>
 
+      {process.env.EXPO_PUBLIC_DEMO === '1' && (
+        <View style={styles.demo}>
+          <Text style={styles.demoText}>
+            🧪 데모 모드 — 백엔드가 연결되지 않은 UI 미리보기입니다. 가입/로그인은 동작하지 않습니다.
+          </Text>
+        </View>
+      )}
+
       <TextInput
         style={styles.input}
         placeholder="이메일"
@@ -167,4 +175,13 @@ const styles = StyleSheet.create({
   recoveryLabel: { fontSize: 13, color: '#8a6d00', marginBottom: 6 },
   recoveryCode: { fontSize: 20, fontWeight: '800', letterSpacing: 2, color: '#5d4a00' },
   verifyBox: { gap: 10, marginTop: 12 },
+  demo: {
+    backgroundColor: '#eef4ff',
+    borderRadius: 10,
+    padding: 12,
+    borderWidth: 1,
+    borderColor: '#cfe0ff',
+  },
+  demoText: { color: '#2a4a7a', fontSize: 13, lineHeight: 18, textAlign: 'center' },
 });
+
