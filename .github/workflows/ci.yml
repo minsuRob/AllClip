@@ -25,5 +25,8 @@ jobs:
           # The Electron binary isn't needed to typecheck/test/build.
           ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
 
+      - name: Generate Prisma client
+        run: pnpm --filter @allclip/api prisma:generate
+
       - name: Typecheck · Test · Build
         run: pnpm exec turbo run typecheck test build
