@@ -7,6 +7,7 @@ export {
   type UnlockedAccount,
 } from "./keys";
 export { generateRecoveryCode, normalizeRecoveryCode } from "./recovery";
+export { encodeBase64, decodeBase64 } from "./encode";
 export {
   encryptContent,
   decryptContent,
