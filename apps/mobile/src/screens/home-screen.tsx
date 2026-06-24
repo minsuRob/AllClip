@@ -87,7 +87,7 @@ export function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, paddingTop: 64 },
+  container: { flex: 1, paddingTop: 20 },
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',

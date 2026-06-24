@@ -135,7 +135,7 @@ export function AuthScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { padding: 24, paddingTop: 80, gap: 12 },
+  container: { padding: 24, paddingTop: 36, paddingBottom: 40, gap: 12 },
   title: { fontSize: 36, fontWeight: '800', color: '#208AEF', textAlign: 'center' },
   subtitle: { fontSize: 15, color: '#666', textAlign: 'center', marginBottom: 16 },
   input: {
